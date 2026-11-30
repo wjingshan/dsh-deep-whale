@@ -1923,7 +1923,7 @@ window.__ModuleLoader__.load({
 		* A deterministic id for the sources inside this bundle. It is shown in the
 		* skin's settings panel so an out-of-date window is visible instead of silent.
 		*/
-		const MAID_ATELIER_BUILD_ID = "2b553dd10e33";
+		const MAID_ATELIER_BUILD_ID = "e01711121182";
 		//#endregion
 		//#region src/client/customization.ts
 		const ATTR_ART = "data-dsh-whale-maid-art";
