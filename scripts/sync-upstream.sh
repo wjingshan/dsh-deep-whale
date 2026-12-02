@@ -83,6 +83,13 @@ EXCLUDE_PATTERNS=(
   # 0.1.9 把这个模块重写成基于 visualViewport（发布 --maid-vv-height），配套测试也一起换过；
   # 只换实现会让 fork 的旧 mock 全红（实测 4 条）。源码与测试要一起迁移，先保留 fork 版本。
   'maid-atelier/src/client/mobile-viewport.ts'
+  # mobile-drawer 同理：上游重写后 fork 的 4 条测试全红（点击合成为 0 次）。
+  'maid-atelier/src/client/mobile-drawer.ts'
+  # 构建管线是**宿主版本绑定**的，不能跟随上游：
+  # d3ab6a4（breaking）把样式改为经 module meta().stylesheets 交付，并从 0.2.3-alpha.2 起
+  # 生效；本机宿主是 0.2.2，新产物不会自己注入 <style>，皮肤会完全失去样式。
+  # 构建配置与它新增的 selector-lists.ts 必须保留 fork 版本。
+  'maid-atelier/build/*'
 )
 
 is_excluded() {
