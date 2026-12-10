@@ -22,7 +22,10 @@
 set -euo pipefail
 
 UPSTREAM_REMOTE="${UPSTREAM_REMOTE:-upstream}"
-UPSTREAM_BRANCH="${UPSTREAM_BRANCH:-main}"
+# 跟随的发布线。上游有两条：main 是 next 线（面向 DSH 0.2.3，含破坏性构建变更），
+# v0.1.12 是 latest 线（面向 DSH 0.2.2，已冻结）。本机宿主 0.2.2，所以跟 v0.1.12；
+# 把 DSH 升到 0.2.3 后改回 main。
+UPSTREAM_BRANCH="${UPSTREAM_BRANCH:-v0.1.12}"
 UPSTREAM_URL="${UPSTREAM_URL:-https://github.com/Small-tailqwq/dsh-deep-whale}"
 # 本 fork 的分叉基线：上游 0.1.3 发布点。用来判断「这个文件 fork 是否改过」。
 BASE_COMMIT="${FORK_BASE_COMMIT:-8063000}"
@@ -110,8 +113,14 @@ if ! git remote get-url "$UPSTREAM_REMOTE" >/dev/null 2>&1; then
 fi
 
 echo "==> 拉取 $UPSTREAM_REMOTE/$UPSTREAM_BRANCH"
-git fetch --no-tags "$UPSTREAM_REMOTE" "$UPSTREAM_BRANCH"
-UPSTREAM_HEAD="$(git rev-parse "$UPSTREAM_REMOTE/$UPSTREAM_BRANCH")"
+# 分支与 tag 都要支持：默认跟的是 v0.1.12 这个 annotated tag。
+git fetch --no-tags "$UPSTREAM_REMOTE" "$UPSTREAM_BRANCH" \
+  || git fetch --no-tags "$UPSTREAM_REMOTE" "refs/tags/$UPSTREAM_BRANCH:refs/tags/$UPSTREAM_BRANCH"
+if git rev-parse --verify --quiet "refs/remotes/$UPSTREAM_REMOTE/$UPSTREAM_BRANCH" >/dev/null; then
+  UPSTREAM_HEAD="$(git rev-parse "refs/remotes/$UPSTREAM_REMOTE/$UPSTREAM_BRANCH")"
+else
+  UPSTREAM_HEAD="$(git rev-parse "$UPSTREAM_BRANCH^{commit}")"
+fi
 echo "    上游 HEAD：$(git rev-parse --short "$UPSTREAM_HEAD")"
 
 if ! git cat-file -e "$BASE_COMMIT" 2>/dev/null; then
