@@ -636,8 +636,29 @@ body[data-dsh-maid-atelier-wj] [data-slot='conversation.session.header'] > heade
 }
 
 /* Pane surfaces. Class-substring fallbacks support the current product build;
-   data-pane hooks support the forward-facing skin facade. */
-body[data-dsh-maid-atelier-wj] :is([data-pane='sidebar'], [class*='sidebarCol']) {
+   data-pane hooks support the forward-facing skin facade.
+
+   The `[class*='frame']` arm exists because DSH 0.2.2 paints this same column
+   with its own gradient — `.frame:not([data-sidebar-drawer]) .sidebarCol
+   { background: linear-gradient(wash…), var(--dsw-specific-sidebar-tint) }` —
+   where the tint is `--dsw-specific-sidebar-fill` mixed down to 40% opacity.
+   Painted over the bright daylight palace that reads as a grey-white veil, and
+   the column's cream labels lose their contrast; the dark theme only hides it
+   because its own tint is dark. Two things are needed to undo it:
+
+   1. `--dsw-specific-sidebar-wash-*` and `--dsw-specific-sidebar-tint` are
+      pinned to this skin's navy *on the column*. The host declares them on
+      `html`, and its tint resolves `--dsw-specific-sidebar-fill` there — so
+      overriding the fill on `body` (as the theme blocks do) cannot reach it.
+      Declaring them here makes the host gradient resolve to an opaque navy
+      whatever the cascade does with the `background` shorthand.
+   2. The extra `[class*='frame']` arm outranks the host's three-class variants
+      so the solid `#0a173b` below wins on platforms whose rule carries no
+      `html[data-platform=darwin]` prefix. */
+body[data-dsh-maid-atelier-wj] :is([data-pane='sidebar'], [class*='sidebarCol']),
+body[data-dsh-maid-atelier-wj]
+  [class*='frame']
+  :is([data-pane='sidebar'], [class*='sidebarCol']) {
   --dsw-alias-label-primary: #f8f3e8;
   --dsw-alias-label-secondary: #d7def0;
   --dsw-alias-label-tertiary: #b5c1dd;
@@ -650,6 +671,12 @@ body[data-dsh-maid-atelier-wj] :is([data-pane='sidebar'], [class*='sidebarCol'])
   --dsw-alias-scrollbar-hover-l2: #e8c77f;
   --dsw-alias-interactive-bg-hover: rgba(255, 252, 243, 0.1);
   --dsw-alias-interactive-bg-active: rgba(197, 164, 104, 0.3);
+  /* DSH 0.2.2's own sidebar wash: keep the column solid navy. */
+  --dsw-specific-sidebar-tint: #0a173b;
+  --dsw-specific-sidebar-wash-top: rgba(122, 155, 240, 0.1);
+  --dsw-specific-sidebar-wash-top-clear: rgba(122, 155, 240, 0);
+  --dsw-specific-sidebar-wash-bottom: rgba(143, 137, 184, 0.09);
+  --dsw-specific-sidebar-wash-bottom-clear: rgba(143, 137, 184, 0);
   position: relative;
   z-index: auto;
   border-right: 0;

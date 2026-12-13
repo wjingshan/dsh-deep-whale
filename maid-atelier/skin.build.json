@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "fingerprint": "27000b90c535e5edeb4dabfad7530e09db9f51f58f192514607cc57b47c8ab4d",
-  "sourceCommit": "86c816da38047680d53a95369f8db92940bee8e9",
+  "fingerprint": "389907ddfe034ae506d79e0fa1a279ece5b1993cb28014facceb32cc81d3cbdf",
+  "sourceCommit": "d64192f3582c35ad14c0a499c7a51a7b36c550f1",
   "repository": "wjingshan/dsh-deep-whale",
   "path": "maid-atelier"
 }
